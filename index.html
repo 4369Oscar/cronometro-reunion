@@ -50,6 +50,9 @@ main{display:grid;grid-template-columns:minmax(0,var(--w)) minmax(0,1fr);min-hei
 #sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px;border-top:2px solid var(--ink)}
 #sum b{font:600 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 body.big claude-header,body.big #side{display:none}body.big main{grid-template-columns:minmax(0,1fr)}body.big{--n:38cqi!important;grid-template-rows:minmax(0,1fr)}
+#solo span+span{display:none}
+body.solo{background:#111;grid-template-rows:minmax(0,1fr)}body.solo claude-header,body.solo #side,body.solo #stage>:not(#face){display:none}
+body.solo main{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.solo #stage{background:#111;color:#d8d8d4;cursor:pointer;grid-template-rows:minmax(0,1fr);padding:max(12px,env(safe-area-inset-top)) 12px 12px}body.solo #stage.last,body.solo #stage.over{color:#ffd84a}body.solo #num{font-size:min(max(calc(var(--n)*.5),76px),60cqh)}
 dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
@@ -61,6 +64,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;background:#111;color:#fff;border:1px solid #666;border-radius:8px;padding:6px 6px 6px 16px;z-index:5}
 @media(max-width:760px),(orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,var(--h)) minmax(0,1fr)}body.big main{grid-template-rows:minmax(0,1fr)}h1{width:100%}#week{flex:1}}
 @media(max-width:560px){.ctl{gap:6px}.ctl button{flex:1 1 auto;padding:0 6px;font-size:15px}#go{min-width:84px}#week{flex:1 1 200px}#face{min-height:88px}#stage{padding-block:10px}#who{font-size:16px}.ctl{margin-top:10px}claude-header>button{flex:1 1 auto;padding:0 8px}#week{width:0}#size>span{display:none}h1{width:auto}}
+@media(max-width:560px){.ctl button{font-size:14px;padding:0 4px}#go{min-width:68px}}@media(max-width:380px){.ctl{gap:4px}#solo span{display:none}#solo span+span{display:inline}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <claude-header><h1>Cronómetro Vida y Ministerio</h1>
@@ -70,7 +74,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 <div><p id="sec"></p><p id="title"></p><p id="who"></p><a id="pt" target="_blank" rel="noopener" hidden></a></div>
 <div id="face"><div id="num" role="timer"></div></div>
 <div><p id="info"><span id="state"></span><span id="plan"></span></p><div id="bar"><i></i></div></div>
-<div class="ctl"><button id="go"></button><button id="next">Siguiente</button><button id="zero">A cero</button><button id="full">Ampliar</button></div>
+<div class="ctl"><button id="go"></button><button id="next">Siguiente</button><button id="zero">A cero</button><button id="full">Ampliar</button><button id="solo" aria-label="Ver solo el reloj"><span>Solo reloj</span><span>Reloj</span></button><button id="float" hidden>Flotante</button></div>
 </section>
 <section id="side" aria-label="Programa"><div id="list"></div><div id="sum"><span id="sumt"></span><b id="sumn"></b></div></section>
 </main>
@@ -165,7 +169,7 @@ function draw(){
  $('plan').textContent='Previsto: '+c.m+' min';$('next').textContent=c===timed().at(-1)?'Terminar':'Siguiente';tick()}
 function tick(){const x=w(),c=cur(),p=c.m*6e4,u=used(c),left=p-u,over=left<0,run=!!x.from;
  const n=over?'+'+fmt(-left):fmt(Math.ceil(left/1000)*1000);if($('num').textContent!==n)$('num').textContent=n;
- const cl='s'+c.s+(over?' over':'');if($('stage').className!==cl)$('stage').className=cl;
+ const cl='s'+c.s+(over?' over':run&&left<=6e4?' last':'');if($('stage').className!==cl)$('stage').className=cl;
  $('bar').firstChild.style.width=Math.min(100,u/p*100)+'%';
  $('state').textContent=x.done[c.id]?'Terminada':over?'Tiempo pasado':run&&left<=6e4?'Último minuto':run?'En marcha':u?'En pausa':'Preparada';
  $('go').textContent=run?'Pausar':u?'Seguir':'Empezar';
@@ -177,6 +181,14 @@ $('go').onclick=()=>{const x=w(),c=cur();if(x.from)stop();else{x.cur=c.id;delete
 $('next').onclick=()=>{const l=timed(),c=cur(),n=l[l.indexOf(c)+1];if(n)return go(n.id),awake();const u=copy(w());stop();if(w().used[c.id])w().done[c.id]=1;save();draw();awake();say('Programa terminado',u)};
 $('zero').onclick=()=>{const x=w(),c=cur(),u=copy(x);x.from=0;delete x.used[c.id];delete x.done[c.id];save();draw();awake();say('Cronómetro a cero',u)};
 $('full').onclick=()=>{const b=document.body.classList.toggle('big');$('full').textContent=b?'Ver programa':'Ampliar';if(b)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+const solo=on=>{document.body.classList.toggle('solo',on);if(on)say('Toca la pantalla para volver')};
+$('solo').onclick=e=>{e.stopPropagation();solo(true)};
+$('stage').addEventListener('click',()=>{if(document.body.classList.contains('solo'))solo(false)});
+// Ventana pequeña siempre visible encima de otros programas (Edge y Chrome en ordenador)
+if(window.documentPictureInPicture&&window.top===window){let pip=null;$('float').hidden=false;$('float').onclick=async()=>{if(pip)return pip.close();try{pip=await documentPictureInPicture.requestWindow({width:260,height:130})}catch{pip=null;return solo(true)}
+ const d=pip.document;d.title='Reloj';d.body.style.cssText='margin:0;height:100vh;display:grid;place-items:center;overflow:hidden;font:600 min(38vw,80vh)/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums';document.querySelectorAll('link[rel=stylesheet]').forEach(l=>d.head.append(l.cloneNode()));
+ const show=()=>{tick();d.body.textContent=$('num').textContent;const c=$('stage').classList,hot=c.contains('over')||c.contains('last');d.body.style.background='#111';d.body.style.color=hot?'#ffd84a':'#fff'};show();const t=pip.setInterval(show,200);$('float').textContent='Cerrar flotante';
+ pip.addEventListener('pagehide',()=>{clearInterval(t);pip=null;$('float').textContent='Flotante'})}}
 $('list').onclick=e=>{const b=e.target.closest('.row');if(b){go(b.dataset.id);awake()}};
 $('toast').lastChild.onclick=()=>{if(undo){const l=[].concat(undo);l.forEach(u=>{u.at=W[u.id].at;W[u.id]=u});if(!Array.isArray(undo))wid=undo.id;save(l.map(u=>u.id));draw();awake()}$('toast').hidden=true};
 $('week').onchange=e=>{if(w().from){stop();save()}wid=e.target.value;draw();awake()};
@@ -240,7 +252,7 @@ $('imp').onclick=()=>{const r=parse($('txt').value),n=r.items.filter(i=>i.m).len
  W[id]={id,label:r.label||'Semana añadida el '+d.toLocaleDateString('es-ES'),read:'',first:r.first||`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,at:W[id]?.at||0,items:r.items,used:{},done:{},cur:'',from:0};
  wid=id;save();ls.set('vm-draft','');draw();$('dAdd').close();say(n+' asignaciones listas',old)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button,dialog'))return;if(e.key===' '){e.preventDefault();$('go').click()}if(e.key==='ArrowRight')$('next').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')solo(false);if(e.target.closest('input,textarea,select,button,dialog'))return;if(e.key===' '){e.preventDefault();$('go').click()}if(e.key==='ArrowRight')$('next').click()});
 draw();setInterval(tick,200);
 // Icono: cronómetro con los colores de las tres secciones
 function icon(n,round){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.scale(n/100,n/100);
