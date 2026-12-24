@@ -18,7 +18,7 @@ input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--li
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 claude-header{min-width:0;max-width:100vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
 h1{font-size:18px;font-weight:600;margin:0 auto 0 0}
-#week{width:auto;max-width:100%}
+#week{width:auto;max-width:260px}
 #size{display:flex;gap:6px;align-items:center}#size button{width:44px;padding:0;font-size:22px}button:disabled{opacity:.4;cursor:default}
 body{--w:50%;--h:48%;--n:32cqi}body[data-z='1']{--w:38%;--h:39%;--n:25cqi}body[data-z='3']{--w:62%;--h:58%;--n:38cqi}body[data-z='4']{--w:72%;--h:70%;--n:40cqi}
 main{display:grid;grid-template-columns:minmax(0,var(--w)) minmax(0,1fr);min-height:0}
@@ -55,7 +55,7 @@ body.solo{background:#111;grid-template-rows:minmax(0,1fr)}body.solo claude-head
 body.solo main{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.solo #stage{background:#111;color:#d8d8d4;cursor:pointer;grid-template-rows:minmax(0,1fr);padding:max(12px,env(safe-area-inset-top)) 12px 12px}body.solo #stage.last,body.solo #stage.over{color:#ffd84a}body.solo #num{font-size:min(max(calc(var(--n)*.5),76px),60cqh)}
 dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px}
 dialog::backdrop{background:#000a}
-dialog ol{padding-left:22px;margin:0 0 12px}dialog li{margin-bottom:8px}dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
+.stackb{display:grid;gap:8px;margin-bottom:12px}#kmsg{margin-top:8px}dialog ol{padding-left:22px;margin:0 0 12px}dialog li{margin-bottom:8px}dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
 label{display:block;font-size:14px;color:var(--soft)}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ed button{align-self:end;padding:0 8px}.br{padding:14px 0;border-bottom:1px solid var(--line)}.br h3{margin:0 0 6px;font-size:16px}.br>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.br .lp{grid-template-columns:minmax(0,1fr) 78px;margin-top:8px}.br a{display:inline-block;padding:10px 0;color:inherit}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}
@@ -63,12 +63,12 @@ label{display:block;font-size:14px;color:var(--soft)}
 .pri{background:#2a6b77;color:#fff;border-color:#2a6b77}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;background:#111;color:#fff;border:1px solid #666;border-radius:8px;padding:6px 6px 6px 16px;z-index:5}
 @media(max-width:760px),(orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,var(--h)) minmax(0,1fr)}body.big main{grid-template-rows:minmax(0,1fr)}h1{width:100%}#week{flex:1}}
-@media(max-width:560px){.ctl{gap:6px}.ctl button{flex:1 1 auto;padding:0 6px;font-size:15px}#go{min-width:84px}#week{flex:1 1 200px}#face{min-height:88px}#stage{padding-block:10px}#who{font-size:16px}.ctl{margin-top:10px}claude-header>button{flex:1 1 auto;padding:0 8px}#week{width:0}#size>span{display:none}h1{width:auto}}
+@media(max-width:560px){.ctl{gap:6px}.ctl button{flex:1 1 auto;padding:0 6px;font-size:15px}#go{min-width:84px}#week{flex:1 1 200px}#face{min-height:88px}#stage{padding-block:10px}#who{font-size:16px}.ctl{margin-top:10px}claude-header{gap:6px}claude-header>button{flex:1 1 auto;padding:0 5px;font-size:15px}#week{width:0;max-width:none}#size>span{display:none}h1{width:auto}}
 @media(max-width:560px){.ctl button{font-size:14px;padding:0 4px}#go{min-width:68px}}@media(max-width:380px){.ctl{gap:4px}#solo span{display:none}#solo span+span{display:inline}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <claude-header><h1>Cronómetro Vida y Ministerio</h1>
-<select id="week" aria-label="Semana"></select><span id="size"><span>Tamaño</span><button id="less" aria-label="Cronómetro más pequeño">−</button><button id="more" aria-label="Cronómetro más grande">+</button></span><button id="edit">Editar</button><button id="bro">Hermanos</button><button id="add">Añadir semana</button><button id="inst" hidden>Instalar</button></claude-header>
+<select id="week" aria-label="Semana"></select><span id="size"><span>Tamaño</span><button id="less" aria-label="Cronómetro más pequeño">−</button><button id="more" aria-label="Cronómetro más grande">+</button></span><button id="edit">Editar</button><button id="bro">Hermanos</button><button id="add">Añadir semana</button><button id="keep">Guardar</button><button id="inst" hidden>Instalar</button></claude-header>
 <main>
 <section id="stage" aria-label="Asignación actual">
 <div><p id="sec"></p><p id="title"></p><p id="who"></p><a id="pt" target="_blank" rel="noopener" hidden></a></div>
@@ -85,6 +85,11 @@ label{display:block;font-size:14px;color:var(--soft)}
 <label for="csv">Archivo CSV de New World Scheduler</label><input id="csv" type="file" accept=".csv,text/csv,text/plain"><p id="cmsg" role="status">En New World Scheduler: Congregation, Import or Export, Export, Life and Ministry Meeting (Schedule).</p>
 <details><summary>Pegar una lista de nombres</summary><p>Un nombre por línea, en el orden de las asignaciones numeradas. También puedes empezar con el número: «4. Nombre / Ayudante».</p><label for="lst">Lista</label><textarea id="lst" rows="6"></textarea><div class="end"><button id="deal">Repartir nombres</button></div></details>
 <datalist id="known"></datalist><div id="brows"></div><div class="end"><button class="pri" data-close>Listo</button></div></dialog>
+<dialog id="dKeep" aria-labelledby="hK"><h2 id="hK">Guardar y abrir archivos</h2><p id="kw"></p>
+<div class="stackb"><button class="pri" id="k2">Guardar todo: hermanos, semanas y tiempos</button><button id="k1">Guardar solo esta semana</button><button id="k3">Guardar tabla de tiempos para Excel</button></div>
+<p>El archivo lleva los nombres, los cambios y los tiempos. Compártelo solo con quien deba verlos.</p>
+<label for="kf">Abrir un archivo guardado</label><input id="kf" type="file" accept=".json,application/json"><p id="kmsg" role="status">Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.</p>
+<div class="end"><button data-close>Cerrar</button></div></dialog>
 <dialog id="dIns" aria-labelledby="hI"><h2 id="hI">Instalar en este dispositivo</h2>
 <div data-os="ios"><p>Apple no permite instalar desde un botón de la página. Se hace en Safari:</p><ol><li>Abre esta página en <b>Safari</b>. Si la ves dentro de otra aplicación, copia el enlace y pégalo en Safari.</li><li>Toca <b>Compartir</b> <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><path d="M6 9H3v13h14V9h-3M10 15V2M6 6l4-4 4 4"/></svg>. En el iPad está arriba a la derecha, junto al «+». En el iPhone puede estar en el botón «···».</li><li>Toca <b>Ver más</b> si aparece, y luego <b>Añadir a pantalla de inicio</b>.</li><li>Deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>.</li></ol></div>
 <p data-os="android"><b>Android:</b> en Chrome, abre el menú de tres puntos y toca «Añadir a pantalla de inicio» o «Instalar aplicación».</p><p data-os="pc"><b>Windows:</b> en Edge, abre el menú de tres puntos, «Aplicaciones» e «Instalar este sitio como una aplicación».</p>
@@ -193,14 +198,15 @@ if(window.documentPictureInPicture&&window.top===window){let pip=null;$('float')
  const show=()=>{tick();d.body.textContent=$('num').textContent;const c=$('stage').classList,hot=c.contains('over')||c.contains('last');d.body.style.background='#111';d.body.style.color=hot?'#ffd84a':'#fff'};show();const t=pip.setInterval(show,200);$('float').textContent='Cerrar flotante';
  pip.addEventListener('pagehide',()=>{clearInterval(t);pip=null;$('float').textContent='Flotante'})}}
 $('list').onclick=e=>{const b=e.target.closest('.row');if(b){go(b.dataset.id);awake()}};
-$('toast').lastChild.onclick=()=>{if(undo){const l=[].concat(undo);l.forEach(u=>{u.at=W[u.id].at;W[u.id]=u});if(!Array.isArray(undo))wid=undo.id;save(l.map(u=>u.id));draw();awake()}$('toast').hidden=true};
+$('toast').lastChild.onclick=()=>{if(undo){const l=[].concat(undo);l.forEach(u=>{u.at=W[u.id].at;W[u.id]=u});if(!Array.isArray(undo))wid=undo.id;save(l.map(u=>u.id));if(w().del)wid=pick();draw();awake()}$('toast').hidden=true};
 $('week').onchange=e=>{if(w().from){stop();save()}wid=e.target.value;draw();awake()};
 const size=n=>{n=Math.min(4,Math.max(1,n));document.body.dataset.z=n;$('less').disabled=n<2;$('more').disabled=n>3;ls.set('vm-size',n)};
 size(+ls.get('vm-size')||2);$('less').onclick=()=>size(+document.body.dataset.z-1);$('more').onclick=()=>size(+document.body.dataset.z+1);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function form(){$('rows').innerHTML=w().items.map(i=>`<div class="ed" data-id="${esc(i.id)}"><label>Tema<input data-k="t" value="${esc(i.t)}"></label>${i.m?`<label>Minutos<input data-k="m" type="number" inputmode="numeric" min="1" max="120" value="${+i.m}"></label>`:''}<button data-rm aria-label="Quitar ${esc(i.t)}">Quitar</button></div>`).join('');$('del').hidden=live().length<2}
 const opts=(n,a,sel)=>a.map((t,k)=>`<option value="${n+(k+1)}"${sel===n+(k+1)?' selected':''}>${n} ${k+1}. ${t}</option>`).join('');
-function bros(){const all=new Set();Object.values(W).forEach(v=>v.items.forEach(i=>[i.who,i.who2].forEach(n=>n&&all.add(n))));$('known').innerHTML=[...all].sort().map(n=>`<option value="${esc(n)}">`).join('');
+const roster=l=>{const a=ls.get('vm-names'),o=new Set(Array.isArray(a)?a:[]);(l||[]).forEach(n=>typeof n==='string'&&n.trim()&&o.add(n.trim().replace(/\s+/g,' ').slice(0,200)));const v=[...o].slice(0,2000);if(l)ls.set('vm-names',v);return v};
+function bros(){const all=new Set(roster());Object.values(W).forEach(v=>v.items.forEach(i=>[i.who,i.who2].forEach(n=>n&&all.add(n))));$('known').innerHTML=[...all].sort().map(n=>`<option value="${esc(n)}">`).join('');
  $('brows').innerHTML=w().items.filter(i=>i.m||/oración/i.test(i.t)).map(i=>{const q=point(pt(i)),b=two(i),st=i.s===2||/lectura de la biblia/i.test(i.t);return`<div class="br" data-id="${esc(i.id)}"><h3>${esc(i.t)}</h3><div><label>${!i.m?'Oración':i.s?'Asignado a':'Presidente'}<input data-k="who" list="known" autocomplete="off" value="${esc(i.who)}"></label>${b?`<label>${b}<input data-k="who2" list="known" autocomplete="off" value="${esc(i.who2)}"></label>`:''}</div>${st?`<div class="lp"><label>Lección<select data-k="les"><option value="">Sin lección</option><optgroup label="Seamos mejores lectores y maestros">${opts('th',TH,q?.les)}</optgroup><optgroup label="Hacer discípulos: una obra de amor">${opts('lmd',LMD,q?.les)}</optgroup></select></label><label>Punto<input data-k="pu" type="number" inputmode="numeric" min="1" max="20" value="${esc(q?.pu)}"></label></div><a target="_blank" rel="noopener"${q?` href="${esc(q.url)}"`:' hidden'}>Abrir la lección</a>`:''}</div>`}).join('')}
 $('bro').onclick=()=>{bros();$('csv').value='';$('dBro').showModal()};
 $('brows').oninput=e=>{const b=e.target.closest('.br'),i=w().items.find(v=>v.id===b.dataset.id),k=e.target.dataset.k;if(k==='who'||k==='who2')i[k]=e.target.value;else{const l=b.querySelector('[data-k=les]').value,n=b.querySelector('[data-k=pu]').value.replace(/\D/g,'');i.p=l?l+(n?'.'+n:''):'';const q=point(i.p),a=b.querySelector('a');a.hidden=!q;if(q)a.href=q.url}save();draw()};
@@ -208,7 +214,7 @@ function csv(t){const q=(t.split('\n')[0].match(/;/g)||[]).length>2?';':/\t/.tes
 function monday(v){let m=/^(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(v),d;if(m)d=new Date(+m[1],m[2]-1,+m[3]);else if(m=/^(\d{1,2})\D(\d{1,2})\D(\d{4})/.exec(v)){d=new Date(+m[3],m[2]-1,+m[1]);if(+m[2]>12||d.getDay()!==1){const e=new Date(+m[3],m[1]-1,+m[2]);if(+m[1]<=12&&e.getDay()===1)d=e}}if(!d||isNaN(d))return'';d.setDate(d.getDate()-(d.getDay()+6)%7);return'w'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 // Reparte las filas de New World Scheduler (Date, Person, PartType, Assignment) por tipo y orden dentro de su sección
 function nws(t){const R=csv(t.replace(/^\ufeff/,'')),H=(R.shift()||[]).map(x=>x.trim()),c=n=>H.indexOf(n),[D,N,T,A,S]=['Date','Person','PartType','Assignment','School'].map(c);if(D<0||N<0||T<0)return null;
- const by={};R.forEach(r=>{if(S>=0&&r[S]&&r[S].trim()!=='1')return;const k=monday(r[D]||'');if(k&&r[N]?.trim())(by[k]??=[]).push(r)});
+ roster(R.map(r=>r[N]));const by={};R.forEach(r=>{if(S>=0&&r[S]&&r[S].trim()!=='1')return;const k=monday(r[D]||'');if(k&&r[N]?.trim())(by[k]??=[]).push(r)});
  const old=[],ids=[];let names=0,miss=0;
  for(const k in by){const x=W[k];if(!x||x.del)continue;old.push(copy(x));ids.push(k);
   const tm=x.items.filter(i=>i.m),pr=x.items.filter(i=>!i.m&&/oración/i.test(i.t)),sec=n=>tm.filter(i=>i.s===n),cbs=i=>/estudio bíblico de (la )?congregación/i.test(i.t),got=new Set();
@@ -226,6 +232,29 @@ $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await
  const q=nws(t);e.target.value='';if(!q){$('cmsg').textContent='Este archivo no tiene las columnas Date, Person y PartType. Exporta «Life and Ministry Meeting (Schedule)» en CSV.';return}
  if(!q.ids.length){$('cmsg').textContent='El archivo no incluye ninguna de las semanas del desplegable.';return}
  save(q.ids);bros();draw();$('cmsg').textContent=`Nombres cargados en ${q.ids.length} semanas.`+(q.miss?` ${q.miss} filas no encajan con el programa; revísalas.`:'')+(q.skip?` Otras ${q.skip} semanas del archivo no están en el desplegable.`:'');$('dBro').close();say($('cmsg').textContent,q.old)};
+// Archivos: copia de semanas (JSON) y tabla de tiempos (CSV)
+const frozen=x=>{const c=copy(x);if(c.from){const i=c.items.find(v=>v.id===c.cur)||c.items.find(v=>v.m);c.used[i.id]=(c.used[i.id]||0)+Math.max(0,Date.now()-c.from);c.from=0}return c};
+async function file(name,data,type){const ios=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;
+ try{if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data});}
+ else{const o=new File([data],name,{type});if(ios&&navigator.canShare?.({files:[o]}))await navigator.share({files:[o]});else{const a=document.createElement('a'),u=URL.createObjectURL(o);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}
+ $('kmsg').textContent='Archivo preparado: '+name}catch(e){$('kmsg').textContent=e?.name==='AbortError'?'No se ha guardado el archivo.':'No se ha podido guardar el archivo en este dispositivo.'}}
+let all1=null;const pack=l=>JSON.stringify({tipo:'cronometro-vida-y-ministerio',version:1,guardado:new Date().toISOString(),hermanos:l.length>1||l===all1?roster():[],semanas:l.map(frozen)},null,1),dated=x=>x.first||x.id;
+$('keep').onclick=()=>{$('kw').textContent='Semana: '+w().label;$('kf').value='';$('kmsg').textContent='Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.';$('dKeep').showModal()};
+$('k1').onclick=()=>file('cronometro-'+dated(w())+'.json',pack([w()]),'application/json');
+$('k2').onclick=()=>{const l=all1=live().filter(x=>x.at);if(!l.length){$('kmsg').textContent='Todavía no hay semanas con datos.';return}file('cronometro-todas.json',pack(l),'application/json')};
+$('k3').onclick=()=>{const x=frozen(w()),q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},t=ms=>{const s=Math.round(ms/1000);return[s/3600|0,(s/60|0)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+ file('tiempos-'+dated(x)+'.csv','\ufeff'+[['Semana','Sección','Asignación','Asignado a','Ayudante o lector','Previsto (min)','Empleado (h:mm:ss)','Diferencia (segundos)'].map(q).join(';'),...x.items.filter(i=>i.m).map(i=>{const u=x.used[i.id];return[q(x.label),q(SEC[i.s]),q(i.t),q(i.who),q(i.who2),+i.m,u?t(u):'',u?Math.round(u/1000-i.m*60):''].join(';')})].join('\r\n'),'text/csv')};
+// Solo se aceptan los campos conocidos, con su tipo
+function unpack(t){let o;try{o=JSON.parse(t)}catch{return null}if(o?.tipo!=='cronometro-vida-y-ministerio'||!Array.isArray(o.semanas))return null;
+ const S=(v,n=200)=>typeof v==='string'?v.slice(0,n):'',N=v=>Number.isFinite(v)&&v>=0?v:0;
+ const L=o.semanas.slice(0,300).map(x=>{if(!x||!/^w\d{6,16}$/.test(x.id)||!Array.isArray(x.items))return null;const ids=new Set();
+  const items=x.items.slice(0,60).map(i=>{if(!i||!/^[a-z]\d{1,16}$/.test(i.id)||ids.has(i.id))return null;ids.add(i.id);const v={id:i.id,s:[0,1,2,3].includes(i.s)?i.s:0,t:S(i.t),m:Math.min(120,Math.round(N(i.m))),d:S(i.d),who:S(i.who)};for(const k of['who2','p','f_who','f_who2'])if(typeof i[k]==='string')v[k]=S(i[k]);return v}).filter(Boolean);
+  if(!items.some(i=>i.m))return null;const used={},done={};ids.forEach(k=>{if(N(x.used?.[k]))used[k]=N(x.used[k]);if(x.done?.[k])done[k]=1});
+  return{id:x.id,label:S(x.label)||x.id,read:S(x.read),first:/^\d{4}-\d\d-\d\d$/.test(x.first)?x.first:'',at:0,items,used,done,cur:ids.has(x.cur)?x.cur:'',from:0}}).filter(Boolean);L.names=Array.isArray(o.hermanos)?o.hermanos:[];return L}
+$('kf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const l=f.size<5e6?unpack(await f.text()):null;e.target.value='';if(!l?.length){$('kmsg').textContent='Este archivo no es una copia del cronómetro.';return}
+ if(l.some(x=>W[x.id]?.from)){$('kmsg').textContent='Hay un cronómetro en marcha en una de esas semanas. Ponlo en pausa y vuelve a abrir el archivo.';return}
+ const old=l.map(x=>W[x.id]?copy(W[x.id]):{...copy(x),del:true});if(w().from){stop();save()}
+ l.forEach(x=>{x.at=W[x.id]?.at||0;W[x.id]=x});roster(l.names);if(!l.some(x=>x.id===wid))wid=l[0].id;save(l.map(x=>x.id));draw();$('dKeep').close();say(l.length===1?'Semana abierta: '+l[0].label:l.length+' semanas abiertas',old)};
 $('deal').onclick=()=>{const x=w(),l=timed().filter(i=>/^\d+\./.test(i.t)),u=copy(x);let n=0,c=0;$('lst').value.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>{const m=t.match(/^(\d{1,2})[.):\s]\s*(.+)$/);if(m){const k=l.findIndex(i=>parseInt(i.t)===+m[1]);if(k<0)return;n=k;t=m[2]}const i=l[n++];if(!i)return;const[a,b]=t.split(/\s*[\/;\t]\s*/);i.who=a;i.who2=two(i)?b||'':'';c++});if(!c)return;$('lst').value='';save();draw();$('dBro').close();say(c+' asignaciones con nombre',u)};
 $('edit').onclick=()=>{form();$('dEdit').showModal()};
 $('rows').oninput=e=>{const i=w().items.find(v=>v.id===e.target.closest('.ed').dataset.id),k=e.target.dataset.k,v=e.target.value;if(k==='m'){const n=Math.round(+v);if(!(n>=1&&n<=120))return;i.m=n}else i[k]=v;save();draw()};
