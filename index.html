@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Cronómetro en español para la reunión de entre semana Vida y Ministerio Cristianos. Cada asignación tiene su tema, su sección y su propia cuenta atrás; al terminar se ve cuánto le ha sobrado o se ha pasado. Pantalla grande con el color de cada sección y la lista del programa al lado. Permite añadir semanas, editar temas y minutos, cargar los hermanos asignados desde un CSV y abrir la lección que trabajan.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cronómetro"><meta name="theme-color" content="#22303a"><meta name="robots" content="noindex">
+<meta name="version" content="20261224-161253"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cronómetro"><meta name="theme-color" content="#22303a"><meta name="robots" content="noindex">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1b1d20,#f1f1ee);--soft:light-dark(#5b6068,#a9afb8);--line:light-dark(#dcdee1,#33373d);--bad:light-dark(#b3200a,#ff8a70);--good:light-dark(#1d6470,#7cc9d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -69,7 +69,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <claude-header><h1>Cronómetro Vida y Ministerio</h1>
-<select id="week" aria-label="Semana"></select><span id="size"><span>Tamaño</span><button id="less" aria-label="Cronómetro más pequeño">−</button><button id="more" aria-label="Cronómetro más grande">+</button></span><button id="edit">Editar</button><button id="bro">Hermanos</button><button id="add">Añadir semana</button><button id="keep">Guardar</button><button id="inst" hidden>Instalar</button></claude-header>
+<select id="week" aria-label="Semana"></select><span id="size"><span>Tamaño</span><button id="less" aria-label="Cronómetro más pequeño">−</button><button id="more" aria-label="Cronómetro más grande">+</button></span><button id="edit">Editar</button><button id="bro">Hermanos</button><button id="add">Añadir semana</button><button id="keep">Guardar</button><button id="inst" hidden>Instalar</button><button id="upd" class="pri" hidden>Actualizar</button></claude-header>
 <main>
 <section id="stage" aria-label="Asignación actual">
 <div><p id="sec"></p><p id="title"></p><p id="who"></p><a id="pt" target="_blank" rel="noopener" hidden></a></div>
@@ -321,6 +321,14 @@ function icon(n,round){const c=document.createElement('canvas');c.width=c.height
  else(async()=>{try{const d=await window.claude?.use?.('desktop');if(!d)return;if(d.app?.dock)d.app.dock.setIcon(icon(256,true)).catch(()=>{});
   if(await d.install?.state()==='available'){b.hidden=false;b.onclick=async()=>{try{if(await d.install.request()==='installed')b.hidden=true}catch{}}}}catch{}})()}
 window.vmIcon=icon;
+// Versión nueva: compara la etiqueta «version» de la página con version.json (los escribe publicar.sh)
+{const mine=document.querySelector('meta[name=version]')?.content;let last=0,seen='';
+ const check=async()=>{if(!mine||Date.now()-last<6e4)return;last=Date.now();try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(typeof v==='string'&&v&&v!==mine){$('upd').hidden=false;if(seen!==v){seen=v;if(!document.body.classList.contains('solo')&&!document.querySelector('dialog[open]')&&!w().from)say('Hay una versión nueva. Toca «Actualizar» cuando quieras.')}}else if(v===mine)$('upd').hidden=true}catch{}};
+ $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='Actualizando…';try{const q=await fetch('./',{cache:'no-store'});if(!q.ok)throw 0;const c=q.clone(),t=await q.text(),v=(t.match(/<meta name="version" content="([^"]+)"/)||[])[1];if(!v||v===mine)throw 0;
+   for(const k of await caches.keys())if(k.startsWith('vm-')){const o=await caches.open(k);await o.put('./',c.clone())}
+   if(w().at)save();navigator.serviceWorker?.getRegistration().then(g=>g?.update()).catch(()=>{});location.reload()}
+  catch{b.disabled=false;b.textContent='Actualizar';say('No se ha podido actualizar todavía. Comprueba internet y prueba en unos minutos.')}};
+ if(mine){check();setInterval(check,18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check)}}
 // Doble clic en el archivo «cronómetro» con la aplicación instalada
 window.launchQueue?.setConsumer?.(async p=>{const h=p.files?.[0];if(!h)return;if(await load(await h.getFile())){if(FS&&!/\d{4}-\d\d-\d\d/.test(h.name))await keepH(h)}else $('dKeep').showModal()});
 // Copia privada de la cuenta, para seguir en otro dispositivo
