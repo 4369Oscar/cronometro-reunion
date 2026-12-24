@@ -55,7 +55,7 @@ body.solo{background:#111;grid-template-rows:minmax(0,1fr)}body.solo claude-head
 body.solo main{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.solo #stage{background:#111;color:#d8d8d4;cursor:pointer;grid-template-rows:minmax(0,1fr);padding:max(12px,env(safe-area-inset-top)) 12px 12px}body.solo #stage.last,body.solo #stage.over{color:#ffd84a}body.solo #num{font-size:min(max(calc(var(--n)*.5),76px),60cqh)}
 dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px}
 dialog::backdrop{background:#000a}
-dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
+dialog ol{padding-left:22px;margin:0 0 12px}dialog li{margin-bottom:8px}dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
 label{display:block;font-size:14px;color:var(--soft)}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ed button{align-self:end;padding:0 8px}.br{padding:14px 0;border-bottom:1px solid var(--line)}.br h3{margin:0 0 6px;font-size:16px}.br>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.br .lp{grid-template-columns:minmax(0,1fr) 78px;margin-top:8px}.br a{display:inline-block;padding:10px 0;color:inherit}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}
@@ -85,7 +85,10 @@ label{display:block;font-size:14px;color:var(--soft)}
 <label for="csv">Archivo CSV de New World Scheduler</label><input id="csv" type="file" accept=".csv,text/csv,text/plain"><p id="cmsg" role="status">En New World Scheduler: Congregation, Import or Export, Export, Life and Ministry Meeting (Schedule).</p>
 <details><summary>Pegar una lista de nombres</summary><p>Un nombre por línea, en el orden de las asignaciones numeradas. También puedes empezar con el número: «4. Nombre / Ayudante».</p><label for="lst">Lista</label><textarea id="lst" rows="6"></textarea><div class="end"><button id="deal">Repartir nombres</button></div></details>
 <datalist id="known"></datalist><div id="brows"></div><div class="end"><button class="pri" data-close>Listo</button></div></dialog>
-<dialog id="dIns" aria-labelledby="hI"><h2 id="hI">Instalar en este dispositivo</h2><p><b>iPad o iPhone:</b> en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p><p><b>Android:</b> en Chrome, abre el menú de tres puntos y toca «Añadir a pantalla de inicio» o «Instalar aplicación».</p><p><b>Windows:</b> en Edge, abre el menú de tres puntos, «Aplicaciones» e «Instalar este sitio como una aplicación».</p><div class="end"><button class="pri" data-close>Entendido</button></div></dialog>
+<dialog id="dIns" aria-labelledby="hI"><h2 id="hI">Instalar en este dispositivo</h2>
+<div data-os="ios"><p>Apple no permite instalar desde un botón de la página. Se hace en Safari:</p><ol><li>Abre esta página en <b>Safari</b>. Si la ves dentro de otra aplicación, copia el enlace y pégalo en Safari.</li><li>Toca el botón <b>Compartir</b>, el cuadrado con una flecha hacia arriba. Si no lo ves en un iPhone, está en el botón «···».</li><li>Toca <b>Ver más</b> si aparece, y luego <b>Añadir a pantalla de inicio</b>.</li><li>Deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>.</li></ol></div>
+<p data-os="android"><b>Android:</b> en Chrome, abre el menú de tres puntos y toca «Añadir a pantalla de inicio» o «Instalar aplicación».</p><p data-os="pc"><b>Windows:</b> en Edge, abre el menú de tres puntos, «Aplicaciones» e «Instalar este sitio como una aplicación».</p>
+<label for="url">Enlace</label><input id="url" readonly><div class="end"><button id="cp">Copiar enlace</button><button class="pri" data-close>Entendido</button></div></dialog>
 <dialog id="dAdd" aria-labelledby="hA"><h2 id="hA">Añadir semana</h2><p>Abre la semana en la <a href="https://wol.jw.org/es/wol/meetings/r4/lp-s" style="color:inherit">Biblioteca en línea</a>, copia todo el texto del programa y pégalo aquí. Los temas y los minutos se reconocen solos.</p>
 <label for="txt">Programa copiado</label><textarea id="txt" rows="9"></textarea><p id="msg" role="status"></p>
 <div class="end"><button data-close>Cancelar</button><button class="pri" id="imp">Crear cronómetros</button></div></dialog>
@@ -264,7 +267,7 @@ function icon(n,round){const c=document.createElement('canvas');c.width=c.height
 // Instalar: aplicación de escritorio de Claude, o aplicación web cuando la página tiene dirección propia
 {let ask=null;const b=$('inst'),pwa=!!document.querySelector('link[rel=manifest]'),inside=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>b.hidden=true);
- if(pwa){b.hidden=!!inside;b.onclick=()=>{if(ask){ask.prompt();ask=null}else $('dIns').showModal()};navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+ if(pwa){b.hidden=!!inside;b.onclick=()=>{if(ask){ask.prompt();ask=null}else{const u=navigator.userAgent,os=/iPhone|iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>0?'ios':/Android/.test(u)?'android':'pc';document.querySelectorAll('[data-os]').forEach(x=>x.hidden=x.dataset.os!==os);$('url').value=location.origin+location.pathname;$('cp').textContent='Copiar enlace';$('dIns').showModal()}};$('cp').onclick=()=>{$('url').select();navigator.clipboard.writeText($('url').value).then(()=>$('cp').textContent='Copiado').catch(()=>{})};navigator.serviceWorker?.register('sw.js').catch(()=>{})}
  else(async()=>{try{const d=await window.claude?.use?.('desktop');if(!d)return;if(d.app?.dock)d.app.dock.setIcon(icon(256,true)).catch(()=>{});
   if(await d.install?.state()==='available'){b.hidden=false;b.onclick=async()=>{try{if(await d.install.request()==='installed')b.hidden=true}catch{}}}}catch{}})()}
 window.vmIcon=icon;
