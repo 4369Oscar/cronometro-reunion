@@ -65,6 +65,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 @media(max-width:760px),(orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,var(--h)) minmax(0,1fr)}body.big main{grid-template-rows:minmax(0,1fr)}h1{width:100%}#week{flex:1}}
 @media(max-width:560px){.ctl{gap:6px}.ctl button{flex:1 1 auto;padding:0 6px;font-size:15px}#go{min-width:84px}#week{flex:1 1 200px}#face{min-height:88px}#stage{padding-block:10px}#who{font-size:16px}.ctl{margin-top:10px}claude-header{gap:6px}claude-header>button{flex:1 1 auto;padding:0 5px;font-size:15px}#week{width:0;max-width:none}#size>span{display:none}h1{width:auto}}
 @media(max-width:560px){.ctl button{font-size:14px;padding:0 4px}#go{min-width:68px}}@media(max-width:380px){.ctl{gap:4px}#solo span{display:none}#solo span+span{display:inline}}
+#toast button{flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <claude-header><h1>Cronómetro Vida y Ministerio</h1>
@@ -86,10 +87,10 @@ label{display:block;font-size:14px;color:var(--soft)}
 <details><summary>Pegar una lista de nombres</summary><p>Un nombre por línea, en el orden de las asignaciones numeradas. También puedes empezar con el número: «4. Nombre / Ayudante».</p><label for="lst">Lista</label><textarea id="lst" rows="6"></textarea><div class="end"><button id="deal">Repartir nombres</button></div></details>
 <datalist id="known"></datalist><div id="brows"></div><div class="end"><button class="pri" data-close>Listo</button></div></dialog>
 <dialog id="dKeep" aria-labelledby="hK"><h2 id="hK">Guardar y abrir archivos</h2><p id="kw"></p>
-<div class="stackb"><button class="pri" id="k2">Guardar todo: hermanos, semanas y tiempos</button><button id="k1">Guardar solo esta semana</button><button id="k3">Guardar tabla de tiempos para Excel</button></div>
-<p>El archivo lleva los nombres, los cambios y los tiempos. Compártelo solo con quien deba verlos.</p>
-<label for="kf">Abrir un archivo guardado</label><input id="kf" type="file" accept=".json,application/json"><p id="kmsg" role="status">Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.</p>
-<div class="end"><button data-close>Cerrar</button></div></dialog>
+<div class="stackb"><button class="pri" id="k2">Guardar todo en «cronómetro»</button><button id="kshare" hidden>Enviar a OneDrive u otra aplicación</button><button id="kforce" hidden>Guardar encima de todos modos</button><button id="kopen" hidden>Abrir el archivo «cronómetro»</button><button id="k1">Guardar solo esta semana</button><button id="k3">Guardar tabla de tiempos para Excel</button></div>
+<p>El archivo «cronómetro» lleva la lista de hermanos, las semanas y los tiempos. No hace falta abrirlo fuera de esta aplicación. Compártelo solo con quien deba verlos.</p>
+<div id="kfb"><label for="kf">Abrir un archivo guardado</label><input id="kf" type="file"></div><p id="kmsg" role="status">Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.</p>
+<div class="end"><button id="kother" hidden>Usar otro archivo</button><button data-close>Cerrar</button></div></dialog>
 <dialog id="dIns" aria-labelledby="hI"><h2 id="hI">Instalar en este dispositivo</h2>
 <div data-os="ios"><p>Apple no permite instalar desde un botón de la página. Se hace en Safari:</p><ol><li>Abre esta página en <b>Safari</b>. Si la ves dentro de otra aplicación, copia el enlace y pégalo en Safari.</li><li>Toca <b>Compartir</b> <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><path d="M6 9H3v13h14V9h-3M10 15V2M6 6l4-4 4 4"/></svg>. En el iPad está arriba a la derecha, junto al «+». En el iPhone puede estar en el botón «···».</li><li>Toca <b>Ver más</b> si aparece, y luego <b>Añadir a pantalla de inicio</b>.</li><li>Deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>.</li></ol></div>
 <p data-os="android"><b>Android:</b> en Chrome, abre el menú de tres puntos y toca «Añadir a pantalla de inicio» o «Instalar aplicación».</p><p data-os="pc"><b>Windows:</b> en Edge, abre el menú de tres puntos, «Aplicaciones» e «Instalar este sitio como una aplicación».</p>
@@ -236,12 +237,31 @@ $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await
 const frozen=x=>{const c=copy(x);if(c.from){const i=c.items.find(v=>v.id===c.cur)||c.items.find(v=>v.m);c.used[i.id]=(c.used[i.id]||0)+Math.max(0,Date.now()-c.from);c.from=0}return c};
 async function file(name,data,type){const ios=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;
  try{if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data});}
- else{const o=new File([data],name,{type});if(ios&&navigator.canShare?.({files:[o]}))await navigator.share({files:[o]});else{const a=document.createElement('a'),u=URL.createObjectURL(o);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}
+ else{name=name.replace(/\.json$/,'.vym');const o=new File([data],name,{type:/\.vym$/.test(name)?'application/octet-stream':type});if(ios&&navigator.canShare?.({files:[o]}))await navigator.share({files:[o]});else{const a=document.createElement('a'),u=URL.createObjectURL(o);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}
  $('kmsg').textContent='Archivo preparado: '+name}catch(e){$('kmsg').textContent=e?.name==='AbortError'?'No se ha guardado el archivo.':'No se ha podido guardar el archivo en este dispositivo.'}}
-let all1=null;const pack=l=>JSON.stringify({tipo:'cronometro-vida-y-ministerio',version:1,guardado:new Date().toISOString(),hermanos:l.length>1||l===all1?roster():[],semanas:l.map(frozen)},null,1),dated=x=>x.first||x.id;
-$('keep').onclick=()=>{$('kw').textContent='Semana: '+w().label;$('kf').value='';$('kmsg').textContent='Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.';$('dKeep').showModal()};
+let all1=null;const pack=l=>JSON.stringify({tipo:'cronometro-vida-y-ministerio',version:1,guardado:new Date().toISOString(),hermanos:l===all1?roster(Object.values(W).flatMap(x=>x.del?[]:x.items.flatMap(i=>[i.who,i.who2]))):[],semanas:l.map(frozen)},null,1),dated=x=>x.first||x.id;
+$('keep').onclick=()=>{$('kw').textContent='Semana: '+w().label;$('kf').value='';$('kforce').hidden=true;$('kmsg').textContent='Las semanas del archivo sustituyen a las de este dispositivo. Las demás no cambian.';$('dKeep').showModal()};
+// Archivo único: el navegador recuerda cuál es y lo reescribe (Edge y Chrome); en los demás se comparte o se descarga
+const droid=/Android/.test(navigator.userAgent),FS=!window.claude?.use&&window.top===window&&!!window.showSaveFilePicker&&!!window.showOpenFilePicker,kinds=[{description:'Cronómetro',accept:{'application/x-cronometro':['.vym']}}];
+const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('vm-file',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('h',mode),z=fn(t.objectStore('h'));t.oncomplete=()=>{ok(z.result);q.result.close()};t.onerror=()=>no(t.error)}});
+let H=null;const keepH=async h=>{H=h;try{await idb('readwrite',o=>o.put(h,'main'))}catch{}ui()},may=async(h,mode)=>!h.requestPermission||await h.queryPermission({mode})==='granted'||await h.requestPermission({mode})==='granted';
+function ui(){if(!FS)return;$('kopen').hidden=$('kother').hidden=false;$('kfb').hidden=true;$('k2').textContent=H?'Guardar todo en «'+H.name+'»':'Guardar todo en «cronómetro»';$('kopen').textContent=H?'Abrir «'+H.name+'»':'Abrir el archivo «cronómetro»'}
+if(FS){ui();idb('readonly',o=>o.get('main')).then(h=>{if(h){H=h;ui()}}).catch(()=>{})}
+async function saveAll(force){const data=pack(all1),m=t=>$('kmsg').textContent=t;$('kforce').hidden=true;if(!FS)return file('cronómetro.json',data,'application/json');
+ try{let h=H;if(h){if(!await may(h,'readwrite'))return m('Falta tu permiso para escribir en el archivo.');
+   try{const l=unpack(await(await h.getFile()).text());if(l&&!force&&l.some(x=>!W[x.id]?.at||l.ats[x.id]>W[x.id].at)){$('kforce').hidden=false;return m('El archivo tiene cambios que este dispositivo no tiene. Ábrelo primero, o guarda encima y se perderán esos cambios.')}}catch(e){if(e.name!=='NotFoundError')throw e;h=null}}
+  if(!h)h=await showSaveFilePicker({suggestedName:'cronómetro.vym',...(droid?{}:{types:kinds})});
+  const o=await h.createWritable();await o.write(data);await o.close();if(h!==H)await keepH(h);
+  m('Guardado en «'+h.name+'» a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'. La próxima vez se reescribe el mismo archivo.')}
+ catch(e){if(e.name==='AbortError')return m('No se ha guardado el archivo.');await file('cronómetro.json',data,'application/json')}}
+// Chrome en Android solo comparte tipos conocidos, por eso esta copia va como .txt; se abre igual desde aquí
+const txt=d=>new File([d],'cronómetro.txt',{type:'text/plain'});if(droid&&!window.claude?.use)try{$('kshare').hidden=!navigator.canShare?.({files:[txt('x')]})}catch{}
+$('kshare').onclick=async()=>{const l=all1=live().filter(x=>x.at);if(!l.length){$('kmsg').textContent='Todavía no hay semanas con datos.';return}try{await navigator.share({files:[txt(pack(l))]});$('kmsg').textContent='Archivo enviado: cronómetro.txt'}catch(e){$('kmsg').textContent=e.name==='AbortError'?'No se ha enviado el archivo.':'Este dispositivo no permite enviar el archivo.'}};
+$('kforce').onclick=()=>saveAll(true);
+$('kother').onclick=async()=>{H=null;try{await idb('readwrite',o=>o.delete('main'))}catch{}$('kforce').hidden=true;ui();$('kmsg').textContent='Listo. Al guardar o abrir, elige el archivo que quieras usar.'};
+$('kopen').onclick=async()=>{try{let h=H;if(h&&!await may(h,'read'))return;let f;try{f=h&&await h.getFile()}catch{h=null}if(!h){[h]=await showOpenFilePicker({id:'cronometro'});f=await h.getFile()}if(await load(f)&&/^cron[oó]metro/i.test(h.name.normalize('NFC'))&&!/\d{4}-\d\d-\d\d/.test(h.name)&&h!==H)await keepH(h)}catch(e){if(e.name!=='AbortError'){$('kfb').hidden=false;$('kmsg').textContent='No se ha podido abrir. Elige el archivo con el botón de arriba.'}}};
 $('k1').onclick=()=>file('cronometro-'+dated(w())+'.json',pack([w()]),'application/json');
-$('k2').onclick=()=>{const l=all1=live().filter(x=>x.at);if(!l.length){$('kmsg').textContent='Todavía no hay semanas con datos.';return}file('cronometro-todas.json',pack(l),'application/json')};
+$('k2').onclick=()=>{const l=all1=live().filter(x=>x.at);if(!l.length){$('kmsg').textContent='Todavía no hay semanas con datos.';return}saveAll(false)};
 $('k3').onclick=()=>{const x=frozen(w()),q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},t=ms=>{const s=Math.round(ms/1000);return[s/3600|0,(s/60|0)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
  file('tiempos-'+dated(x)+'.csv','\ufeff'+[['Semana','Sección','Asignación','Asignado a','Ayudante o lector','Previsto (min)','Empleado (h:mm:ss)','Diferencia (segundos)'].map(q).join(';'),...x.items.filter(i=>i.m).map(i=>{const u=x.used[i.id];return[q(x.label),q(SEC[i.s]),q(i.t),q(i.who),q(i.who2),+i.m,u?t(u):'',u?Math.round(u/1000-i.m*60):''].join(';')})].join('\r\n'),'text/csv')};
 // Solo se aceptan los campos conocidos, con su tipo
@@ -250,11 +270,12 @@ function unpack(t){let o;try{o=JSON.parse(t)}catch{return null}if(o?.tipo!=='cro
  const L=o.semanas.slice(0,300).map(x=>{if(!x||!/^w\d{6,16}$/.test(x.id)||!Array.isArray(x.items))return null;const ids=new Set();
   const items=x.items.slice(0,60).map(i=>{if(!i||!/^[a-z]\d{1,16}$/.test(i.id)||ids.has(i.id))return null;ids.add(i.id);const v={id:i.id,s:[0,1,2,3].includes(i.s)?i.s:0,t:S(i.t),m:Math.min(120,Math.round(N(i.m))),d:S(i.d),who:S(i.who)};for(const k of['who2','p','f_who','f_who2'])if(typeof i[k]==='string')v[k]=S(i[k]);return v}).filter(Boolean);
   if(!items.some(i=>i.m))return null;const used={},done={};ids.forEach(k=>{if(N(x.used?.[k]))used[k]=N(x.used[k]);if(x.done?.[k])done[k]=1});
-  return{id:x.id,label:S(x.label)||x.id,read:S(x.read),first:/^\d{4}-\d\d-\d\d$/.test(x.first)?x.first:'',at:0,items,used,done,cur:ids.has(x.cur)?x.cur:'',from:0}}).filter(Boolean);L.names=Array.isArray(o.hermanos)?o.hermanos:[];return L}
-$('kf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const l=f.size<5e6?unpack(await f.text()):null;e.target.value='';if(!l?.length){$('kmsg').textContent='Este archivo no es una copia del cronómetro.';return}
+  return{id:x.id,label:S(x.label)||x.id,read:S(x.read),first:/^\d{4}-\d\d-\d\d$/.test(x.first)?x.first:'',at:0,items,used,done,cur:ids.has(x.cur)?x.cur:'',from:0}}).filter(Boolean);L.ats={};o.semanas.forEach(x=>{if(x)L.ats[x.id]=N(x.at)});L.names=Array.isArray(o.hermanos)?o.hermanos:[];return L}
+$('kf').onchange=async e=>{const f=e.target.files[0];if(f)await load(f);e.target.value=''};
+async function load(f){const l=f.size<5e6?unpack(await f.text()):null;if(!l?.length){$('kmsg').textContent='Este archivo no es una copia del cronómetro.';return}
  if(l.some(x=>W[x.id]?.from)){$('kmsg').textContent='Hay un cronómetro en marcha en una de esas semanas. Ponlo en pausa y vuelve a abrir el archivo.';return}
  const old=l.map(x=>W[x.id]?copy(W[x.id]):{...copy(x),del:true});if(w().from){stop();save()}
- l.forEach(x=>{x.at=W[x.id]?.at||0;W[x.id]=x});roster(l.names);if(!l.some(x=>x.id===wid))wid=l[0].id;save(l.map(x=>x.id));draw();$('dKeep').close();say(l.length===1?'Semana abierta: '+l[0].label:l.length+' semanas abiertas',old)};
+ l.forEach(x=>{x.at=W[x.id]?.at||0;W[x.id]=x});roster(l.names);if(!l.some(x=>x.id===wid))wid=l[0].id;save(l.map(x=>x.id));draw();$('dKeep').close();say(l.length===1?'Semana abierta: '+l[0].label:l.length+' semanas abiertas',old);return true}
 $('deal').onclick=()=>{const x=w(),l=timed().filter(i=>/^\d+\./.test(i.t)),u=copy(x);let n=0,c=0;$('lst').value.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>{const m=t.match(/^(\d{1,2})[.):\s]\s*(.+)$/);if(m){const k=l.findIndex(i=>parseInt(i.t)===+m[1]);if(k<0)return;n=k;t=m[2]}const i=l[n++];if(!i)return;const[a,b]=t.split(/\s*[\/;\t]\s*/);i.who=a;i.who2=two(i)?b||'':'';c++});if(!c)return;$('lst').value='';save();draw();$('dBro').close();say(c+' asignaciones con nombre',u)};
 $('edit').onclick=()=>{form();$('dEdit').showModal()};
 $('rows').oninput=e=>{const i=w().items.find(v=>v.id===e.target.closest('.ed').dataset.id),k=e.target.dataset.k,v=e.target.value;if(k==='m'){const n=Math.round(+v);if(!(n>=1&&n<=120))return;i.m=n}else i[k]=v;save();draw()};
@@ -300,6 +321,8 @@ function icon(n,round){const c=document.createElement('canvas');c.width=c.height
  else(async()=>{try{const d=await window.claude?.use?.('desktop');if(!d)return;if(d.app?.dock)d.app.dock.setIcon(icon(256,true)).catch(()=>{});
   if(await d.install?.state()==='available'){b.hidden=false;b.onclick=async()=>{try{if(await d.install.request()==='installed')b.hidden=true}catch{}}}}catch{}})()}
 window.vmIcon=icon;
+// Doble clic en el archivo «cronómetro» con la aplicación instalada
+window.launchQueue?.setConsumer?.(async p=>{const h=p.files?.[0];if(!h)return;if(await load(await h.getFile())){if(FS&&!/\d{4}-\d\d-\d\d/.test(h.name))await keepH(h)}else $('dKeep').showModal()});
 // Copia privada de la cuenta, para seguir en otro dispositivo
 (async()=>{try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
  const col='data/users/'+uid,busy={},again={};let ready=false;
