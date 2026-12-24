@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cronómetro Vida y Ministerio</title>
+<meta name="claude:search" content="Cronómetro en español para la reunión de entre semana Vida y Ministerio Cristianos. Cada asignación tiene su tema, su sección y su propia cuenta atrás; al terminar se ve cuánto le ha sobrado o se ha pasado. Pantalla grande con el color de cada sección y la lista del programa al lado. Permite añadir semanas, editar temas y minutos, cargar los hermanos asignados desde un CSV y abrir la lección que trabajan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cronómetro"><meta name="theme-color" content="#22303a"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1b1d20,#f1f1ee);--soft:light-dark(#5b6068,#a9afb8);--line:light-dark(#dcdee1,#33373d);--bad:light-dark(#b3200a,#ff8a70);--good:light-dark(#1d6470,#7cc9d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-weight:500}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+claude-header{min-width:0;max-width:100vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
+h1{font-size:18px;font-weight:600;margin:0 auto 0 0}
+#week{width:auto;max-width:100%}
+#size{display:flex;gap:6px;align-items:center}#size button{width:44px;padding:0;font-size:22px}button:disabled{opacity:.4;cursor:default}
+body{--w:50%;--h:48%;--n:32cqi}body[data-z='1']{--w:38%;--h:39%;--n:25cqi}body[data-z='3']{--w:62%;--h:58%;--n:38cqi}body[data-z='4']{--w:72%;--h:70%;--n:40cqi}
+main{display:grid;grid-template-columns:minmax(0,var(--w)) minmax(0,1fr);min-height:0}
+#stage{--c:#3b3f46;--t:#fff;background:var(--c);color:var(--t);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:clamp(14px,3vw,32px);min-height:0;transition:background .4s}
+.s1{--c:#2a6b77!important;--t:#fff!important}.s2{--c:#d99a16!important;--t:#1c1400!important}.s3{--c:#a82a14!important;--t:#fff!important}
+#stage.over{background:#0b0b0b;color:#ffd84a}
+#sec{margin:0;font-size:16px}
+#title{margin:2px 0 0;font-size:clamp(22px,3.2vw,40px);line-height:1.1;font-weight:600;overflow-wrap:break-word}
+#who{margin:4px 0 0}
+#who{font-size:18px}#pt{display:inline-block;padding:8px 0;color:inherit;text-underline-offset:3px}
+#face{container-type:size;display:grid;place-items:center;min-height:0}
+#num{font:600 min(var(--n),88cqh)/.9 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#info{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-weight:500}
+#bar{height:10px;border-radius:5px;background:color-mix(in srgb,currentColor 28%,transparent);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:currentColor}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ctl button{border-color:currentColor;min-height:46px}
+#go{min-width:120px;background:var(--t);color:var(--c);border-color:var(--t);font-weight:600}
+.over #go{background:#ffd84a;color:#0b0b0b}
+#side{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#list{overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+#list h2{margin:0;padding:8px 16px;font-size:15px;font-weight:600;background:var(--c);color:var(--t)}
+.song{margin:0;padding:8px 16px;color:var(--soft);font-size:15px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;min-height:56px;padding:9px 16px;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;align-items:center;font-weight:400}
+.row[aria-current=true]{background:color-mix(in srgb,var(--c) 20%,var(--bg));font-weight:600}
+.row small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.row>:last-child{text-align:end}.row b{font-weight:600;font-variant-numeric:tabular-nums}
+.bad{color:var(--bad)}.good{color:var(--good)}
+#sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px;border-top:2px solid var(--ink)}
+#sum b{font:600 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+body.big claude-header,body.big #side{display:none}body.big main{grid-template-columns:minmax(0,1fr)}body.big{--n:38cqi!important;grid-template-rows:minmax(0,1fr)}
+dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}dialog p{margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--soft)}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ed button{align-self:end;padding:0 8px}.br{padding:14px 0;border-bottom:1px solid var(--line)}.br h3{margin:0 0 6px;font-size:16px}.br>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.br .lp{grid-template-columns:minmax(0,1fr) 78px;margin-top:8px}.br a{display:inline-block;padding:10px 0;color:inherit}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}
+.end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.pri{background:#2a6b77;color:#fff;border-color:#2a6b77}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;background:#111;color:#fff;border:1px solid #666;border-radius:8px;padding:6px 6px 6px 16px;z-index:5}
+@media(max-width:760px),(orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,var(--h)) minmax(0,1fr)}body.big main{grid-template-rows:minmax(0,1fr)}h1{width:100%}#week{flex:1}}
+@media(max-width:560px){.ctl{gap:6px}.ctl button{flex:1 1 auto;padding:0 6px;font-size:15px}#go{min-width:84px}#week{flex:1 1 200px}#face{min-height:88px}#stage{padding-block:10px}#who{font-size:16px}.ctl{margin-top:10px}claude-header>button{flex:1 1 auto;padding:0 8px}#week{width:0}#size>span{display:none}h1{width:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<claude-header><h1>Cronómetro Vida y Ministerio</h1>
+<select id="week" aria-label="Semana"></select><span id="size"><span>Tamaño</span><button id="less" aria-label="Cronómetro más pequeño">−</button><button id="more" aria-label="Cronómetro más grande">+</button></span><button id="edit">Editar</button><button id="bro">Hermanos</button><button id="add">Añadir semana</button><button id="inst" hidden>Instalar</button></claude-header>
+<main>
+<section id="stage" aria-label="Asignación actual">
+<div><p id="sec"></p><p id="title"></p><p id="who"></p><a id="pt" target="_blank" rel="noopener" hidden></a></div>
+<div id="face"><div id="num" role="timer"></div></div>
+<div><p id="info"><span id="state"></span><span id="plan"></span></p><div id="bar"><i></i></div></div>
+<div class="ctl"><button id="go"></button><button id="next">Siguiente</button><button id="zero">A cero</button><button id="full">Ampliar</button></div>
+</section>
+<section id="side" aria-label="Programa"><div id="list"></div><div id="sum"><span id="sumt"></span><b id="sumn"></b></div></section>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+<dialog id="dEdit" aria-labelledby="hE"><h2 id="hE">Editar programa</h2><p>Los cambios se guardan al escribir.</p><div id="rows"></div>
+<div class="end"><button id="plus">Añadir asignación</button><button id="reset">Poner toda la semana a cero</button><button id="del">Quitar semana</button><button class="pri" data-close>Listo</button></div></dialog>
+<dialog id="dBro" aria-labelledby="hB"><h2 id="hB">Hermanos y puntos de estudio</h2><p>Los cambios se guardan al escribir. Los nombres solo se guardan en este dispositivo.</p>
+<label for="csv">Archivo CSV de New World Scheduler</label><input id="csv" type="file" accept=".csv,text/csv,text/plain"><p id="cmsg" role="status">En New World Scheduler: Congregation, Import or Export, Export, Life and Ministry Meeting (Schedule).</p>
+<details><summary>Pegar una lista de nombres</summary><p>Un nombre por línea, en el orden de las asignaciones numeradas. También puedes empezar con el número: «4. Nombre / Ayudante».</p><label for="lst">Lista</label><textarea id="lst" rows="6"></textarea><div class="end"><button id="deal">Repartir nombres</button></div></details>
+<datalist id="known"></datalist><div id="brows"></div><div class="end"><button class="pri" data-close>Listo</button></div></dialog>
+<dialog id="dIns" aria-labelledby="hI"><h2 id="hI">Instalar en este dispositivo</h2><p><b>iPad o iPhone:</b> en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p><p><b>Android:</b> en Chrome, abre el menú de tres puntos y toca «Añadir a pantalla de inicio» o «Instalar aplicación».</p><p><b>Windows:</b> en Edge, abre el menú de tres puntos, «Aplicaciones» e «Instalar este sitio como una aplicación».</p><div class="end"><button class="pri" data-close>Entendido</button></div></dialog>
+<dialog id="dAdd" aria-labelledby="hA"><h2 id="hA">Añadir semana</h2><p>Abre la semana en la <a href="https://wol.jw.org/es/wol/meetings/r4/lp-s" style="color:inherit">Biblioteca en línea</a>, copia todo el texto del programa y pégalo aquí. Los temas y los minutos se reconocen solos.</p>
+<label for="txt">Programa copiado</label><textarea id="txt" rows="9"></textarea><p id="msg" role="status"></p>
+<div class="end"><button data-close>Cancelar</button><button class="pri" id="imp">Crear cronómetros</button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copy=o=>JSON.parse(JSON.stringify(o));
+const SEC=['Apertura y conclusión','Tesoros de la Biblia','Seamos mejores maestros','Nuestra vida cristiana'];
+// s: sección, t: tema, m: minutos, d: detalle; una canción no lleva m
+const mk=(id,label,read,first,items)=>({id,label,read,first,at:0,items:items.map(([s,t,m,d],i)=>({id:'i'+i,s,t,m:m||0,d:d||'',who:''})),used:{},done:{},cur:'',from:0});
+// wk: lunes, etiqueta, lectura semanal, [3 canciones], tema de Tesoros, pasaje, maestros [tema,min,detalle], vida cristiana [tema,min,detalle]; numera solo
+const wk=(day,label,read,c,t1,pas,ma,vi)=>{let n=0;const N=s=>([t,m,d])=>[s,++n+'. '+t,m,d];return mk('w'+day.replace(/-/g,''),label,read,day,[[0,`Canción ${c[0]} y oración`],[0,'Palabras de introducción',1],...[[t1,10],['Busquemos perlas escondidas',10],['Lectura de la Biblia',4,pas]].map(N(1)),...ma.map(N(2)),[3,'Canción '+c[1]],...[...vi,['Estudio bíblico de la congregación',30]].map(N(3)),[0,'Palabras de conclusión',3],[0,`Canción ${c[2]} y oración`]])};
+const BASE=[
+mk('w20261221','21-27 de diciembre de 2026','Ezequiel 7, 8','2026-12-21',[[0,'Canción 128 y oración'],[0,'Palabras de introducción',1],[1,'1. El día de Jehová no llegará tarde',10],[1,'2. Busquemos perlas escondidas',10],[1,'3. Lectura de la Biblia',4,'Eze 8:7-18'],[2,'4. Empecemos conversaciones',3,'De casa en casa'],[2,'5. Hagamos revisitas',4,'De casa en casa'],[2,'6. Hagamos discípulos',5],[3,'Canción 139'],[3,'7. Imagina cómo acabará la historia',15,'Análisis con el auditorio'],[3,'8. Estudio bíblico de la congregación',30],[0,'Palabras de conclusión',3],[0,'Canción 154 y oración']]),
+mk('w20261228','28 de diciembre de 2026 a 3 de enero de 2027','Ezequiel 9, 10','2026-12-28',[[0,'Canción 119 y oración'],[0,'Palabras de introducción',1],[1,'1. Ayudemos a otros a sobrevivir al Armagedón',10],[1,'2. Busquemos perlas escondidas',10],[1,'3. Lectura de la Biblia',4,'Eze 9:1-11'],[2,'4. Empecemos conversaciones',3,'De casa en casa'],[2,'5. Hagamos revisitas',4,'De casa en casa'],[2,'6. Expliquemos nuestras creencias',5,'Escenificación'],[3,'Canción 60'],[3,'7. “Te salvarás a ti mismo y también a los que te escuchan”',15,'Análisis con el auditorio'],[3,'8. Estudio bíblico de la congregación',30],[0,'Palabras de conclusión',3],[0,'Canción 135 y oración']]),
+wk("2027-01-04","4-10 de enero de 2027","Ezequiel 11, 12",[83, 2, 164],"“Tal vez presten atención”","Eze 12:17-28",[["Hagamos revisitas", 3, "De casa en casa"], ["Hagamos revisitas", 4, "Predicación informal"], ["¿Qué dirías?", 5, "Análisis con el auditorio"]],[["Necesidades de la congregación", 15]]),
+wk("2027-01-11","11-17 de enero de 2027","Ezequiel 13, 14",[39, 56, 98],"Jehová valora tus esfuerzos por hacer lo correcto","Eze 14:12-23",[["Empecemos conversaciones", 3, "Predicación informal"], ["Hagamos revisitas", 4, "Predicación informal"], ["Expliquemos nuestras creencias", 5, "Escenificación"]],[["Joven, siéntete orgulloso de ser testigo de Jehová", 15, "Análisis con el auditorio"]]),
+wk("2027-01-18","18-24 de enero de 2027","Ezequiel 15, 16",[130, 58, 159],"“Ya no me sentiré provocado”","Eze 16:53-63",[["Empecemos conversaciones", 3, "Predicación informal"], ["Hagamos revisitas", 4, "De casa en casa"], ["Expliquemos nuestras creencias", 5, "Discurso"]],[["No te olvides de volver", 15, "Análisis con el auditorio"]]),
+wk("2027-01-25","25-31 de enero de 2027","Ezequiel 17, 18",[30, 3, 94],"Somos responsables ante Jehová de nuestras acciones","Eze 18:1-13",[["Hagamos discípulos", 2, "Discurso a cargo del presidente de la reunión"], ["Hagamos discípulos", 3, "Escenificación"], ["Hagamos discípulos", 3], ["Hagamos discípulos", 4]],[["Confía en Jehová cuando te enfrentes a problemas de salud", 15, "Análisis con el auditorio"]]),
+wk("2027-02-01","1-7 de febrero de 2027","Ezequiel 19, 20",[11, 76, 128],"“Actué por causa de mi nombre”","Eze 20:1-10",[["¿Qué dirías?", 5, "Análisis con el auditorio · De casa en casa"], ["Hagamos revisitas", 2, "De casa en casa"], ["Discurso", 5]],[["Cómo mantener el entusiasmo en la predicación", 15, "Análisis con el auditorio"]]),
+wk("2027-02-08","8-14 de febrero de 2027","Ezequiel 21, 22",[122, 104, 114],"Mantente moralmente limpio en un mundo moralmente sucio","Eze 22:1-12",[["Empecemos conversaciones", 3, "Predicación pública"], ["Hagamos revisitas", 4, "De casa en casa"], ["Expliquemos nuestras creencias", 5, "Escenificación"]],[["Que nada te impida servirle a Jehová con una conciencia limpia", 15, "Análisis con el auditorio"]]),
+wk("2027-02-15","15-21 de febrero de 2027","Ezequiel 23, 24",[49, 73, 124],"¿Qué aprendemos de la historia de Oholá y Oholibá?","Eze 23:36-45",[["Empecemos conversaciones", 3, "De casa en casa"], ["Hagamos revisitas", 4, "Predicación informal"], ["Discurso", 5]],[["Informe de servicio anual", 15, "Análisis con el auditorio"]]),
+wk("2027-02-22","22-28 de febrero de 2027","Ezequiel 25, 26",[107, 64, 35],"Aprendamos de cómo los israelitas trataron a otras naciones","Eze 25:1-11",[["Hagamos discípulos", 2, "Discurso a cargo del presidente de la reunión"], ["Hagamos discípulos", 3, "Escenificación"], ["Hagamos discípulos", 3], ["Hagamos discípulos", 4]],[["Necesidades de la congregación", 10], ["El sábado 27 de febrero comienza la campaña de la Conmemoración", 5, "Discurso a cargo del superintendente de servicio"]]),
+wk("2027-03-01","1-7 de marzo de 2027","Ezequiel 27, 28",[123, 114, 8],"Protege tu corazón para que no se vuelva arrogante","Eze 28:11-19",[["Empecemos conversaciones", 1, "De casa en casa"], ["Empecemos conversaciones", 3, "Predicación informal"], ["Empecemos conversaciones", 3, "Predicación pública"], ["Hagamos revisitas", 4, "De casa en casa"]],[["Seamos pacientes y no arrogantes", 15, "Análisis con el auditorio"]]),
+wk("2027-03-08","8-14 de marzo de 2027","Ezequiel 29, 30",[8, 151, 2],"Jehová recuerda lo que hacemos por él","Eze 30:1-12",[["Empecemos conversaciones", 3, "De casa en casa"], ["Empecemos conversaciones", 4, "Predicación informal"], ["Expliquemos nuestras creencias", 5, "Escenificación"]],[["Acuérdate de Jehová en tu juventud", 7, "Análisis con el auditorio"], ["2027 | Informe sobre la actividad del Departamento Local de Diseño y Construcción", 8, "Discurso"]]),
+wk("2027-03-15","15-21 de marzo de 2027","Ezequiel 31, 32",[150, 18, 21],"Los poderosos gobernantes no son rivales para Jehová","Eze 32:1-10",[["Empecemos conversaciones", 3, "Predicación informal"], ["Hagamos revisitas", 4, "De casa en casa"], ["Hagamos revisitas", 5, "Predicación informal"]],[["¿Estás preparado para la Conmemoración?", 5, "Análisis con el auditorio"], ["Logros de la organización para el mes de marzo", 10, "Análisis con el auditorio"]]),
+wk("2027-03-29","29 de marzo a 4 de abril de 2027","Ezequiel 33",[1, 32, 135],"Jehová siempre es justo","Eze 33:1-9",[["Empecemos conversaciones", 3, "Predicación informal"], ["Hagamos revisitas", 4, "De casa en casa"], ["Hagamos revisitas", 5, "De casa en casa"]],[["Necesidades de la congregación", 15]]),
+wk("2027-04-05","5-11 de abril de 2027","Ezequiel 34",[4, 99, 153],"Jehová pastorea a sus ovejas","Eze 34:1-10",[["Hagamos discípulos", 2, "Discurso a cargo del presidente de la reunión"], ["Hagamos discípulos", 4, "Escenificación"], ["Hagamos discípulos", 3], ["Hagamos discípulos", 3]],[["Necesidades de la congregación", 15]]),
+wk("2027-04-12","12-18 de abril de 2027","Ezequiel 35, 36",[148, 10, 30],"Lo hizo para santificar su nombre","Eze 36:1-11",[["Empecemos conversaciones", 3, "Predicación informal"], ["¿Qué dirías?", 5, "Análisis con el auditorio · De casa en casa"], ["Discurso", 5]],[["Le damos gloria al nombre de Dios", 15, "Análisis con el auditorio"]]),
+wk("2027-04-19","19-25 de abril de 2027","Ezequiel 37",[113, 157, 165],"Dos palos que llegarían a ser uno","Eze 37:1-10",[["Empecemos conversaciones", 4, "De casa en casa"], ["Empecemos conversaciones", 3, "De casa en casa"], ["Expliquemos nuestras creencias", 5, "Discurso"]],[["El Cuerpo Gobernante promueve la unidad (parte 2)", 15, "Análisis con el auditorio"]]),
+wk("2027-04-26","26 de abril a 2 de mayo de 2027","Ezequiel 38, 39",[12, 53, 133],"Cuando Gog ataque, Jehová no se quedará de brazos cruzados","Eze 38:1-12",[["Hagamos discípulos", 2, "Discurso a cargo del presidente de la reunión"], ["Hagamos discípulos", 2, "Escenificación"], ["Hagamos discípulos", 4], ["Hagamos discípulos", 4]],[["¿Tienes presente a los ángeles cuando predicas?", 15, "Análisis con el auditorio"]]),
+// SEMANAS NUEVAS: añadir encima de esta línea, con el formato de wk
+];
+// Punto de estudio impreso en cada asignación: número de asignación:folleto+lección.punto
+const DEF=Object.fromEntries(`20261221 3:th2 4:lmd1.4 5:lmd9.3 6:lmd12.3
+20261228 3:th5 4:lmd3.5 5:lmd9.5 6:th2
+20270104 3:th11 4:lmd7.4 5:lmd8.3
+20270111 3:th2 4:lmd1.3 5:lmd9.5 6:th4
+20270118 3:th5 4:lmd2.5 5:lmd8.4 6:th3
+20270125 3:th10 6:lmd11.3 7:lmd11.3
+20270201 3:th11 5:lmd9.5 6:th18
+20270208 3:th5 4:lmd4.5 5:lmd8.3 6:th12
+20270215 3:th2 4:lmd1.5 5:lmd9.5 6:th9
+20270222 3:th5 6:lmd11.4 7:lmd11.4
+20270301 3:th5 4:lmd3.4 5:lmd4.3 6:lmd5.3 7:lmd9.3
+20270308 3:th2 4:lmd2.3 5:lmd4.3 6:th7
+20270315 3:th2 4:lmd6.4 5:lmd9.3 6:lmd7.4
+20270329 3:th5 4:lmd4.4 5:lmd8.3 6:lmd9.5
+20270405 3:th5 6:lmd11.5 7:lmd11.5
+20270412 3:th2 4:lmd2.4 6:th20
+20270419 3:th2 4:lmd1.3 5:lmd2.5 6:th13
+20270426 3:th5 6:lmd12.3 7:lmd12.3
+PUNTOS NUEVOS`.split('\n').map(l=>{const[d,...p]=l.split(' ');return['w'+d,Object.fromEntries(p.map(x=>x.split(':')))]}));
+const TH='Hacer una buena introducción|Hablar con naturalidad|Hacer preguntas|Introducir bien los textos bíblicos|Leer con exactitud|Explicar bien los textos bíblicos|Usar información exacta y convincente|Enseñar con ejemplos|Usar bien las ayudas visuales|Modular la voz|Hablar con entusiasmo|Mostrar amabilidad y empatía|Resaltar el valor práctico|Destacar los puntos principales|Hablar con convicción|Ser edificante y positivo|Hablar con sencillez|Presentar información instructiva|Llegar al corazón|Hacer una buena conclusión'.split('|');
+const LMD='Interés sincero|Naturalidad|Bondad|Humildad|Tacto|Valor|Constancia|Paciencia|Empatía|Sentido de compromiso|Sencillez|Franqueza'.split('|');
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const W={};BASE.forEach(w=>W[w.id]=w);
+Object.values(ls.get('vm-weeks')||{}).forEach(w=>{if(w&&w.id&&Array.isArray(w.items))W[w.id]=w});
+const live=()=>Object.values(W).filter(w=>!w.del).sort((a,b)=>(a.first||'')<(b.first||'')?-1:1);
+const pick=()=>{const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,l=live();return(l.filter(w=>w.first<=k).pop()||l[0]).id};
+let wid=pick(),undo=null,tt,push=()=>{},lock=null;
+const w=()=>W[wid],timed=()=>w().items.filter(i=>i.m),cur=()=>timed().find(i=>i.id===w().cur)||timed()[0];
+const used=i=>(w().used[i.id]||0)+(w().from&&cur()===i?Math.max(0,Date.now()-w().from):0);
+const pt=i=>i.p??(DEF[wid]?.[(i.t.match(/^\d+/)||[])[0]]||'');
+const point=p=>{const m=/^(th|lmd)(\d+)(?:\.(\d+))?$/.exec(p||'');if(!m)return null;const th=m[1]==='th',t=(th?TH:LMD)[m[2]-1];return t&&{les:m[1]+m[2],pu:m[3]||'',txt:`${m[1]} lección ${m[2]}${m[3]?', punto '+m[3]:''}: ${t}`,url:'https://www.jw.org/finder?srcid=jwlshare&wtlocale=S&prefer=lang&docid='+((th?1102018440:1102023300)+ +m[2])}};
+const two=i=>/estudio bíblico de la congregación/i.test(i.t)?'Lector':i.s===2?'Ayudante':'',names=i=>[i.who,i.who2].filter(Boolean).join(' / ');
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const diff=ms=>{const r=Math.round(ms/1000);return(r>0?'+':r<0?'−':'')+fmt(Math.abs(r)*1000)};
+function save(ids=[wid]){ids.forEach(k=>{const x=W[k];x.at=Math.max(Date.now(),x.at+1)});const o={};Object.values(W).forEach(v=>{if(v.at)o[v.id]=v});ls.set('vm-weeks',o);ids.forEach(k=>push(k))}
+function stop(){const x=w(),c=cur();if(x.from){x.used[c.id]=used(c);x.from=0}}
+function say(t,u){undo=u||null;const b=$('toast');b.hidden=false;b.firstChild.textContent=t;b.lastChild.hidden=!u;b.style.paddingBlock=u?'':'12px';b.style.paddingRight=u?'':'16px';clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,7000)}
+function go(id){const x=w(),c=cur();if(c.id===id)return;const u=copy(x),ran=x.from;stop();if(x.used[c.id])x.done[c.id]=1;x.cur=id;delete x.done[id];save();draw();if(ran)say('Tiempo guardado de: '+c.t,u)}
+function draw(){
+ $('week').innerHTML=live().map(v=>`<option value="${esc(v.id)}"${v.id===wid?' selected':''}>${esc(v.label)}</option>`).join('');
+ const x=w(),c=cur();let last=-1;
+ const top=$('list').scrollTop;
+ $('list').innerHTML=x.items.map(i=>{const h=i.s!==last?`<h2 class="s${+i.s}">${last<0?'Apertura'+(x.read?' · '+esc(x.read):''):i.s?SEC[i.s]:'Conclusión'}</h2>`:'';last=i.s;
+  if(!i.m)return h+`<p class="song">${esc(i.t)}${i.who?': '+esc(i.who):''}</p>`;
+  const f=x.done[i.id],d=(x.used[i.id]||0)-i.m*6e4,sub=[names(i),i.d].filter(Boolean).join(' · ');
+  return h+`<button class="row s${+i.s}" data-id="${esc(i.id)}" aria-current="${i===c}"><span>${esc(i.t)}${sub?`<small>${esc(sub)}</small>`:''}</span><span>${+i.m} min${f?`<small><b class="${d>=500?'bad':'good'}">${diff(d)}</b></small>`:''}</span></button>`}).join('');
+ $('list').scrollTop=top;
+ $('stage').dataset.s=c.s;$('sec').textContent=c.s?SEC[c.s]:'Presidencia';$('title').textContent=c.t;$('who').textContent=[names(c),c.d].filter(Boolean).join(' · ');const q=point(pt(c));$('pt').hidden=!q;if(q){$('pt').textContent=q.txt;$('pt').href=q.url}
+ $('plan').textContent='Previsto: '+c.m+' min';$('next').textContent=c===timed().at(-1)?'Terminar':'Siguiente';tick()}
+function tick(){const x=w(),c=cur(),p=c.m*6e4,u=used(c),left=p-u,over=left<0,run=!!x.from;
+ const n=over?'+'+fmt(-left):fmt(Math.ceil(left/1000)*1000);if($('num').textContent!==n)$('num').textContent=n;
+ const cl='s'+c.s+(over?' over':'');if($('stage').className!==cl)$('stage').className=cl;
+ $('bar').firstChild.style.width=Math.min(100,u/p*100)+'%';
+ $('state').textContent=x.done[c.id]?'Terminada':over?'Tiempo pasado':run&&left<=6e4?'Último minuto':run?'En marcha':u?'En pausa':'Preparada';
+ $('go').textContent=run?'Pausar':u?'Seguir':'Empezar';
+ const ds=timed().filter(i=>x.done[i.id]);let s=ds.reduce((a,i)=>a+(x.used[i.id]||0)-i.m*6e4,0);if(!x.done[c.id]&&over)s-=left;
+ const any=ds.length||over;$('sumt').textContent=!any?'Diferencia acumulada':s>=500?'La reunión va con retraso':s<=-500?'La reunión va con adelanto':'La reunión va en hora';
+ $('sumn').textContent=any?diff(s):'0:00';$('sumn').className=any?(s>=500?'bad':'good'):''}
+async function awake(){try{if(w().from&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!w().from&&lock)lock.release()}catch{}}
+$('go').onclick=()=>{const x=w(),c=cur();if(x.from)stop();else{x.cur=c.id;delete x.done[c.id];x.from=Date.now()}save();draw();awake()};
+$('next').onclick=()=>{const l=timed(),c=cur(),n=l[l.indexOf(c)+1];if(n)return go(n.id),awake();const u=copy(w());stop();if(w().used[c.id])w().done[c.id]=1;save();draw();awake();say('Programa terminado',u)};
+$('zero').onclick=()=>{const x=w(),c=cur(),u=copy(x);x.from=0;delete x.used[c.id];delete x.done[c.id];save();draw();awake();say('Cronómetro a cero',u)};
+$('full').onclick=()=>{const b=document.body.classList.toggle('big');$('full').textContent=b?'Ver programa':'Ampliar';if(b)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b){go(b.dataset.id);awake()}};
+$('toast').lastChild.onclick=()=>{if(undo){const l=[].concat(undo);l.forEach(u=>{u.at=W[u.id].at;W[u.id]=u});if(!Array.isArray(undo))wid=undo.id;save(l.map(u=>u.id));draw();awake()}$('toast').hidden=true};
+$('week').onchange=e=>{if(w().from){stop();save()}wid=e.target.value;draw();awake()};
+const size=n=>{n=Math.min(4,Math.max(1,n));document.body.dataset.z=n;$('less').disabled=n<2;$('more').disabled=n>3;ls.set('vm-size',n)};
+size(+ls.get('vm-size')||2);$('less').onclick=()=>size(+document.body.dataset.z-1);$('more').onclick=()=>size(+document.body.dataset.z+1);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function form(){$('rows').innerHTML=w().items.map(i=>`<div class="ed" data-id="${esc(i.id)}"><label>Tema<input data-k="t" value="${esc(i.t)}"></label>${i.m?`<label>Minutos<input data-k="m" type="number" inputmode="numeric" min="1" max="120" value="${+i.m}"></label>`:''}<button data-rm aria-label="Quitar ${esc(i.t)}">Quitar</button></div>`).join('');$('del').hidden=live().length<2}
+const opts=(n,a,sel)=>a.map((t,k)=>`<option value="${n+(k+1)}"${sel===n+(k+1)?' selected':''}>${n} ${k+1}. ${t}</option>`).join('');
+function bros(){const all=new Set();Object.values(W).forEach(v=>v.items.forEach(i=>[i.who,i.who2].forEach(n=>n&&all.add(n))));$('known').innerHTML=[...all].sort().map(n=>`<option value="${esc(n)}">`).join('');
+ $('brows').innerHTML=w().items.filter(i=>i.m||/oración/i.test(i.t)).map(i=>{const q=point(pt(i)),b=two(i),st=i.s===2||/lectura de la biblia/i.test(i.t);return`<div class="br" data-id="${esc(i.id)}"><h3>${esc(i.t)}</h3><div><label>${!i.m?'Oración':i.s?'Asignado a':'Presidente'}<input data-k="who" list="known" autocomplete="off" value="${esc(i.who)}"></label>${b?`<label>${b}<input data-k="who2" list="known" autocomplete="off" value="${esc(i.who2)}"></label>`:''}</div>${st?`<div class="lp"><label>Lección<select data-k="les"><option value="">Sin lección</option><optgroup label="Seamos mejores lectores y maestros">${opts('th',TH,q?.les)}</optgroup><optgroup label="Hacer discípulos: una obra de amor">${opts('lmd',LMD,q?.les)}</optgroup></select></label><label>Punto<input data-k="pu" type="number" inputmode="numeric" min="1" max="20" value="${esc(q?.pu)}"></label></div><a target="_blank" rel="noopener"${q?` href="${esc(q.url)}"`:' hidden'}>Abrir la lección</a>`:''}</div>`}).join('')}
+$('bro').onclick=()=>{bros();$('csv').value='';$('dBro').showModal()};
+$('brows').oninput=e=>{const b=e.target.closest('.br'),i=w().items.find(v=>v.id===b.dataset.id),k=e.target.dataset.k;if(k==='who'||k==='who2')i[k]=e.target.value;else{const l=b.querySelector('[data-k=les]').value,n=b.querySelector('[data-k=pu]').value.replace(/\D/g,'');i.p=l?l+(n?'.'+n:''):'';const q=point(i.p),a=b.querySelector('a');a.hidden=!q;if(q)a.href=q.url}save();draw()};
+function csv(t){const q=(t.split('\n')[0].match(/;/g)||[]).length>2?';':/\t/.test(t.split('\n')[0])?'\t':',',R=[[]];let c='',k=false;for(let n=0;n<t.length;n++){const h=t[n];if(k){if(h==='"'){if(t[n+1]==='"'){c+='"';n++}else k=false}else c+=h}else if(h==='"'&&!c)k=true;else if(h===q){R.at(-1).push(c);c=''}else if(h==='\n'){R.at(-1).push(c);c='';R.push([])}else if(h!=='\r')c+=h}R.at(-1).push(c);return R.filter(v=>v.length>1)}
+function monday(v){let m=/^(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(v),d;if(m)d=new Date(+m[1],m[2]-1,+m[3]);else if(m=/^(\d{1,2})\D(\d{1,2})\D(\d{4})/.exec(v)){d=new Date(+m[3],m[2]-1,+m[1]);if(+m[2]>12||d.getDay()!==1){const e=new Date(+m[3],m[1]-1,+m[2]);if(+m[1]<=12&&e.getDay()===1)d=e}}if(!d||isNaN(d))return'';d.setDate(d.getDate()-(d.getDay()+6)%7);return'w'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+// Reparte las filas de New World Scheduler (Date, Person, PartType, Assignment) por tipo y orden dentro de su sección
+function nws(t){const R=csv(t.replace(/^\ufeff/,'')),H=(R.shift()||[]).map(x=>x.trim()),c=n=>H.indexOf(n),[D,N,T,A,S]=['Date','Person','PartType','Assignment','School'].map(c);if(D<0||N<0||T<0)return null;
+ const by={};R.forEach(r=>{if(S>=0&&r[S]&&r[S].trim()!=='1')return;const k=monday(r[D]||'');if(k&&r[N]?.trim())(by[k]??=[]).push(r)});
+ const old=[],ids=[];let names=0,miss=0;
+ for(const k in by){const x=W[k];if(!x||x.del)continue;old.push(copy(x));ids.push(k);
+  const tm=x.items.filter(i=>i.m),pr=x.items.filter(i=>!i.m&&/oración/i.test(i.t)),sec=n=>tm.filter(i=>i.s===n),cbs=i=>/estudio bíblico de (la )?congregación/i.test(i.t),got=new Set();
+  const put=(i,f,v)=>{i[f]=v;i['f_'+f]=v;got.add(i.id+f)};
+  by[k].forEach(r=>{const p=r[T].trim(),v=r[N].trim().replace(/\s+/g,' '),m=/^(Apply|Living)(\d)(Assistant)?$/.exec(p),a=(r[A]||'').trim();let l=[],f='who';
+   if(p==='Chairman')l=sec(0);else if(p==='OpeningPrayer')l=pr.slice(0,1);else if(p==='ClosingPrayer')l=pr.slice(1).slice(-1);
+   else if(p==='TreasuresTalk')l=sec(1).slice(0,1);else if(p==='SpiritualGems')l=sec(1).slice(1,2);else if(p==='BibleReading')l=sec(1).slice(2,3);
+   else if(p==='CBS'||p==='CBSReader'){l=sec(3).filter(cbs);if(p==='CBSReader')f='who2'}
+   else if(m){l=(m[1]==='Apply'?sec(2):sec(3).filter(i=>!cbs(i))).slice(m[2]-1,+m[2]);if(m[3])f='who2';
+    if(l[0]&&m[1]==='Living'&&a&&!/^\d+\./.test(a)&&/Necesidades de la congregación$/i.test(l[0].t))l[0].t=l[0].t.replace(/Necesidades de la congregación$/i,a)}
+   if(l.length)names++;else miss++;l.forEach(i=>put(i,f,v))});
+  x.items.forEach(i=>['who','who2'].forEach(f=>{const g='f_'+f;if(i[g]&&!got.has(i.id+f)){if(i[f]===i[g])i[f]='';delete i[g]}}))}
+ return{old,ids,names,miss,skip:Object.keys(by).length-ids.length}}
+$('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
+ const q=nws(t);e.target.value='';if(!q){$('cmsg').textContent='Este archivo no tiene las columnas Date, Person y PartType. Exporta «Life and Ministry Meeting (Schedule)» en CSV.';return}
+ if(!q.ids.length){$('cmsg').textContent='El archivo no incluye ninguna de las semanas del desplegable.';return}
+ save(q.ids);bros();draw();$('cmsg').textContent=`Nombres cargados en ${q.ids.length} semanas.`+(q.miss?` ${q.miss} filas no encajan con el programa; revísalas.`:'')+(q.skip?` Otras ${q.skip} semanas del archivo no están en el desplegable.`:'');$('dBro').close();say($('cmsg').textContent,q.old)};
+$('deal').onclick=()=>{const x=w(),l=timed().filter(i=>/^\d+\./.test(i.t)),u=copy(x);let n=0,c=0;$('lst').value.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>{const m=t.match(/^(\d{1,2})[.):\s]\s*(.+)$/);if(m){const k=l.findIndex(i=>parseInt(i.t)===+m[1]);if(k<0)return;n=k;t=m[2]}const i=l[n++];if(!i)return;const[a,b]=t.split(/\s*[\/;\t]\s*/);i.who=a;i.who2=two(i)?b||'':'';c++});if(!c)return;$('lst').value='';save();draw();$('dBro').close();say(c+' asignaciones con nombre',u)};
+$('edit').onclick=()=>{form();$('dEdit').showModal()};
+$('rows').oninput=e=>{const i=w().items.find(v=>v.id===e.target.closest('.ed').dataset.id),k=e.target.dataset.k,v=e.target.value;if(k==='m'){const n=Math.round(+v);if(!(n>=1&&n<=120))return;i.m=n}else i[k]=v;save();draw()};
+$('rows').onclick=e=>{if(!('rm'in e.target.dataset))return;const id=e.target.closest('.ed').dataset.id,x=w(),i=x.items.find(v=>v.id===id);if(i.m&&timed().length<2)return;const u=copy(x);if(cur()===i)x.from=0;x.items=x.items.filter(v=>v!==i);delete x.used[id];delete x.done[id];save();form();draw();$('dEdit').close();say('Quitado: '+i.t,u)};
+$('plus').onclick=()=>{const x=w();let n=x.items.findLastIndex(i=>i.s===3);x.items.splice(n<0?x.items.length:n+1,0,{id:'n'+Date.now(),s:3,t:'Nueva asignación',m:5,d:'',who:''});save();form();draw();const el=[...document.querySelectorAll('.ed')][n<0?x.items.length-1:n+1];el.scrollIntoView({block:'center'});el.querySelector('input').select()};
+$('reset').onclick=()=>{const x=w(),u=copy(x);x.used={};x.done={};x.from=0;x.cur='';save();draw();$('dEdit').close();say('Semana a cero',u)};
+$('del').onclick=()=>{const u=copy(w());stop();w().del=true;save();wid=pick();draw();$('dEdit').close();say('Semana quitada',u)};
+const MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+function parse(raw){
+ const s=raw.replace(/\u00a0/g,' ').replace(/\r/g,''),pos=[/TESOROS DE LA BIBLIA/i,/SEAMOS MEJORES MAESTROS/i,/NUESTRA VIDA CRISTIANA/i].map(r=>s.search(r)),out=[];
+ const sec=p=>{let k=0;pos.forEach((q,n)=>{if(q>=0&&p>=q)k=n+1});return k},add=(p,o)=>out.push({p,d:'',who:'',m:0,...o});let m;
+ const a=/(?:^|\n)\s*(\d{1,2})\s*\.\s+([^\n]+?)\s*\(\s*(\d{1,3})\s*mins?\.?\s*\)[ \t]*([^\n]*)/g;
+ while(m=a.exec(s)){const e=m[4].match(/^([A-ZÁÉÍÓÚÑ ]{6,})\./);add(m.index,{s:sec(m.index+1),t:m[1]+'. '+m[2],m:+m[3],d:e?e[1][0]+e[1].slice(1).toLowerCase():''})}
+ out.forEach((o,n)=>{const g=s.slice(o.p+1,out[n+1]?.p).match(/\((th|lmd)\s+lecci[oó]n\s+(\d+)(?:\s+punto\s+(\d+))?/i);o.p2=g?g[1].toLowerCase()+g[2]+(g[3]?'.'+g[3]:''):''});
+ const b=/Palabras de (introducción|conclusión)\s*\(\s*(\d+)\s*mins?\.?\s*\)/gi;while(m=b.exec(s))add(m.index,{s:0,t:'Palabras de '+m[1].toLowerCase(),m:+m[2]});
+ const end=s.search(/Palabras de conclusión/i),c=/Canción\s+(\d{1,3})( y oración)?/gi,seen={};
+ while(m=c.exec(s)){if(seen[m[1]])continue;seen[m[1]]=1;add(m.index,{s:m[2]||(end>=0&&m.index>end)?0:sec(m.index),t:'Canción '+m[1]+(m[2]||'')})}
+ out.sort((x,y)=>x.p-y.p);
+ const mes=MES.join('|'),h=s.match(new RegExp(`\\d{1,2}[^\\n]{0,30}?\\bde\\s+(?:${mes})\\b[^\\n]*`,'i')),label=h?h[0].trim().toLowerCase().slice(0,70):'';
+ let first='';if(h){const g=label.match(new RegExp(`(\\d{1,2}).*?(${mes})`)),n=MES.indexOf(g[2]),now=new Date();let y=+(label.match(/20\d\d/)||[])[0];if(!y){y=now.getFullYear();const d=n-now.getMonth();if(d<-6)y++;if(d>6)y--}first=`${y}-${String(n+1).padStart(2,'0')}-${g[1].padStart(2,'0')}`}
+ return{label,first,items:out.map(({p,p2,...i},n)=>({id:'i'+n,...i,p:p2||''}))}}
+$('add').onclick=()=>{$('txt').value=ls.get('vm-draft')||'';$('msg').textContent='';$('dAdd').showModal()};
+$('txt').oninput=e=>ls.set('vm-draft',e.target.value);
+$('imp').onclick=()=>{const r=parse($('txt').value),n=r.items.filter(i=>i.m).length;
+ if(!n){$('msg').textContent='No encuentro asignaciones con minutos. Copia el programa completo, con líneas como «1. Tema (10 mins.)».';return}
+ const d=new Date(),id=r.first?'w'+r.first.replace(/-/g,''):'w'+Date.now(),old=W[id]&&!W[id].del?copy(W[id]):null;if(w().from){stop();save()}
+ W[id]={id,label:r.label||'Semana añadida el '+d.toLocaleDateString('es-ES'),read:'',first:r.first||`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,at:W[id]?.at||0,items:r.items,used:{},done:{},cur:'',from:0};
+ wid=id;save();ls.set('vm-draft','');draw();$('dAdd').close();say(n+' asignaciones listas',old)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button,dialog'))return;if(e.key===' '){e.preventDefault();$('go').click()}if(e.key==='ArrowRight')$('next').click()});
+draw();setInterval(tick,200);
+// Icono: cronómetro con los colores de las tres secciones
+function icon(n,round){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.scale(n/100,n/100);
+ g.fillStyle='#22303a';g.beginPath();g.roundRect(0,0,100,100,round?22:0);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.roundRect(44,16,12,12,2);g.roundRect(39,13,22,7,3);g.fill();g.save();g.translate(50,55);g.rotate(.75);g.beginPath();g.roundRect(-4,-36,8,9,2);g.fill();g.restore();
+ g.beginPath();g.arc(50,55,29,0,7);g.fill();g.lineWidth=8;[['#2a6b77',-90,30],['#d99a16',30,150],['#a82a14',150,270]].forEach(([k,a,b])=>{g.strokeStyle=k;g.beginPath();g.arc(50,55,22,a*Math.PI/180,b*Math.PI/180);g.stroke()});
+ g.strokeStyle='#22303a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(50,55);g.lineTo(59,43);g.stroke();g.fillStyle='#22303a';g.beginPath();g.arc(50,55,4.5,0,7);g.fill();
+ return c.toDataURL('image/png')}
+// Instalar: aplicación de escritorio de Claude, o aplicación web cuando la página tiene dirección propia
+{let ask=null;const b=$('inst'),pwa=!!document.querySelector('link[rel=manifest]'),inside=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>b.hidden=true);
+ if(pwa){b.hidden=!!inside;b.onclick=()=>{if(ask){ask.prompt();ask=null}else $('dIns').showModal()};navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+ else(async()=>{try{const d=await window.claude?.use?.('desktop');if(!d)return;if(d.app?.dock)d.app.dock.setIcon(icon(256,true)).catch(()=>{});
+  if(await d.install?.state()==='available'){b.hidden=false;b.onclick=async()=>{try{if(await d.install.request()==='installed')b.hidden=true}catch{}}}}catch{}})()}
+window.vmIcon=icon;
+// Copia privada de la cuenta, para seguir en otro dispositivo
+(async()=>{try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
+ const col='data/users/'+uid,busy={},again={};let ready=false;
+ push=async id=>{if(!ready)return;if(busy[id]){again[id]=1;return}busy[id]=1;try{do{again[id]=0;await db.doc(col+'/'+id).set(copy(W[id]))}while(again[id])}catch{}busy[id]=0};
+ db.collection(col).onSnapshot(q=>{let ch=false;const have={};q.docs.forEach(s=>{const v=s.data();if(!v||!v.id||!Array.isArray(v.items)||!v.items.some(i=>i.m))return;have[v.id]=v.at;if(v.at>(W[v.id]?.at||0)){W[v.id]=copy(v);ch=true}});
+  if(ch){const o={};Object.values(W).forEach(v=>{if(v.at)o[v.id]=v});ls.set('vm-weeks',o);if(w().del)wid=pick();draw()}
+  if(!ready&&!q.metadata?.fromCache){ready=true;Object.values(W).forEach(v=>{if(v.at>(have[v.id]||0))push(v.id)})}},()=>{});
+}catch{}})();
+}</script></body></html>
